@@ -1,0 +1,1 @@
+{ "redirects": [ { "source": "/sheger", "destination": "/goma/", "permanent": false }, { "source": "/sheger/:path*", "destination": "/goma/", "permanent": false } ] }

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goma Restaurant Tafo</title>
+<meta name="description" content="Goma Restaurant in Tafo, around the CCD compound: burgers, pizza, lasagna and more. Eat in or take away. Call 0911 19 02 32.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600&family=Noto+Sans+Ethiopic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE warm, generous, a little proud: an Addis restaurant inviting you in
+   IDEA the shared injera platter: everything on the site is served around one round table
+   PICTURE a large top-down beyaynetu platter on a woven mesob rim, cropped by the hero edge; small drawn plates and glasses on every menu card
+   COLOUR night coffee ground for hero and evening bands, white day ground, berbere red, turmeric, collard green from the stews
+   TYPE DM Serif Display headings, Inter text, Noto Sans Ethiopic for Amharic names
+   LAYOUT hero title left over the platter on a laptop, platter under the title on a phone; then menu, coffee, events, booking, visit */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120b08);--ink:light-dark(#21140e,#f6ede4);--mute:light-dark(#6d5d53,#b9aa9f);--line:light-dark(#ece3da,#33261e);--soft:light-dark(#f7f2ec,#1b120d);--card:light-dark(#ffffff,#1a110c);--night:#1c110c;--red:#c8321c;--tur:#e7a823;--grn:#2f6b3a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:74px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+p{margin:0}
+.am{font-family:'Noto Sans Ethiopic',Inter,sans-serif}
+h1,h2,h3{font-family:'DM Serif Display',Georgia,serif;font-weight:400;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:clamp(46px,6.6vw,88px);line-height:.98}
+h2{font-size:clamp(36px,4.4vw,58px);line-height:1.02}
+h3{font-size:24px;line-height:1.15}
+.lead{font-size:clamp(17px,1.5vw,20px);color:var(--mute);max-width:34em}
+.in{max-width:1240px;margin:0 auto}
+.band{padding:clamp(60px,8vw,112px) max(5vw,16px)}
+.night{background:var(--night);color:#f6ede4}
+.night .lead{color:#cdbcae}
+.soft{background:var(--soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 24px;border-radius:99px;font:600 16px Inter,sans-serif;text-decoration:none;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer;white-space:nowrap;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+:focus-visible{outline:2px solid var(--tur);outline-offset:3px}
+nav{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--night) 94%,transparent);backdrop-filter:blur(8px);color:#f6ede4}
+nav .in{max-width:none;display:flex;align-items:center;gap:24px;padding:12px max(5vw,16px)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto}
+.logo b{font:400 26px/1 'DM Serif Display',serif}
+.logo small{display:block;font-size:12px;opacity:.7}
+.links{display:flex;gap:22px;font-size:15px}
+.links a{text-decoration:none;opacity:.85}
+.links a:hover{opacity:1}
+nav .btn{min-height:42px;padding:0 18px;font-size:15px}
+.hero{background:var(--night);color:#f6ede4;position:relative;overflow:hidden;padding:clamp(48px,7vw,96px) max(5vw,16px) clamp(56px,7vw,100px)}
+.hero .in{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center;min-height:min(72svh,640px)}
+.hero h1 em{color:var(--tur);font-style:italic}
+.hero .lead{color:#d6c6b8;margin-top:22px}
+.open{display:inline-flex;align-items:center;gap:10px;font-size:15px;padding:7px 14px;border-radius:99px;background:rgba(255,255,255,.08);margin-bottom:22px}
+.open i{width:10px;height:10px;border-radius:50%;background:#53c27a}
+.open.closed i{background:#e05a43}
+.platter{position:relative;width:min(118%,760px);aspect-ratio:1;justify-self:start;margin-right:-18%}
+.platter svg{width:100%;height:100%;display:block}
+.tag{position:absolute;background:#fff;color:var(--night);border-radius:12px;padding:6px 12px;font-size:14px;font-weight:600;line-height:1.25;box-shadow:0 6px 0 rgba(0,0,0,.3);white-space:nowrap}
+.tag small{display:block;font-weight:400;font-size:12px;color:#7b6a5f}
+.story{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,6vw,90px);align-items:start}
+.story p+p{margin-top:16px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:34px}
+.nums div{border-top:2px solid var(--ink);padding-top:12px}
+.nums b{display:block;font:400 clamp(34px,4vw,48px)/1 'DM Serif Display',serif;color:var(--red)}
+.nums span{font-size:15px;color:var(--mute)}
+.mhead{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:26px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{min-height:46px;padding:0 18px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fast{display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer;margin-top:14px;width:fit-content}
+.fast input{width:22px;height:22px;accent-color:var(--grn)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:18px}
+.dish{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;display:grid;grid-template-rows:auto auto 1fr auto;gap:6px}
+.dish .pic{aspect-ratio:1.35;border-radius:16px;background:var(--soft);display:grid;place-items:center;margin-bottom:8px;overflow:hidden}
+.dish .pic svg{width:78%;height:100%}
+.dish .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.dish h3{font-size:23px}
+.dish .pr{font-weight:600;white-space:nowrap}
+.dish .amn{font-size:14px;color:var(--mute)}
+.dish p{color:var(--mute);font-size:15px}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.b{font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.b-fast{background:#dcefdf;color:#22552c}.b-hot{background:#fbe0d9;color:#9c2412}.b-fav{background:#fbeccb;color:#7a5208}
+.empty{color:var(--mute);padding:20px 0}
+.fastday{background:#dcefdf;color:#22552c;border-radius:14px;padding:10px 14px;font-size:15px;margin-top:14px}
+.coffee{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,6vw,90px);align-items:center}
+.cerem svg{width:100%;max-width:520px;display:block;margin:0 auto}
+.rounds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:30px}
+.rounds div{background:rgba(255,255,255,.07);border-radius:18px;padding:16px}
+.rounds b{display:block;font:400 26px 'DM Serif Display',serif;color:var(--tur)}
+.rounds span{font-size:15px;color:#cdbcae}
+.when{margin-top:24px;font-size:16px}
+.events{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:34px}
+.ev{background:var(--card);border:1px solid var(--line);border-radius:24px;overflow:hidden;display:grid;grid-template-rows:auto 1fr}
+.ev .art{height:150px;display:block}
+.ev .art svg{width:100%;height:100%;display:block}
+.ev .body{padding:20px;display:grid;gap:8px;align-content:start}
+.ev .day{font-size:13px;font-weight:600;color:var(--red)}
+.ev p{color:var(--mute);font-size:15px}
+.ev .btn{margin-top:8px;min-height:44px;justify-self:start;font-size:15px}
+.qr{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,6vw,90px);align-items:center}
+.steps{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:16px}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start}
+.steps svg{width:44px;height:44px}
+.steps b{display:block}
+.steps span{color:var(--mute);font-size:15px}
+.phone{width:min(300px,100%);margin:0 auto;background:#120b08;border-radius:42px;padding:12px;box-shadow:0 18px 0 rgba(0,0,0,.12)}
+.screen{background:#fff;color:#21140e;border-radius:32px;padding:18px 14px;min-height:520px;display:grid;align-content:start;gap:10px;font-size:14px}
+.sbar{display:flex;justify-content:space-between;font-size:12px;font-weight:600;padding:0 6px}
+.screen h4{margin:6px 6px 0;font:400 24px 'DM Serif Display',serif}
+.screen .t{margin:0 6px;color:#7b6a5f;font-size:13px}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid #eee3d8;border-radius:14px;padding:10px 12px}
+.srow b{display:block;font-weight:600}
+.srow small{color:#7b6a5f}
+.plus{width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.sbtn{background:var(--red);color:#fff;border-radius:14px;padding:12px;text-align:center;font-weight:600;margin-top:6px}
+.status{display:flex;gap:6px;margin:0 6px}
+.status i{flex:1;height:6px;border-radius:9px;background:#eee3d8}
+.status i.on{background:var(--grn)}
+.book{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,6vw,90px);align-items:start}
+.facts{margin-top:28px;display:grid;gap:14px}
+.facts div{display:grid;grid-template-columns:7em minmax(0,1fr);gap:12px;border-top:1px solid var(--line);padding-top:12px}
+.facts span:first-child{color:var(--mute);font-size:15px}
+form,.done{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:clamp(20px,3vw,34px)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+label{display:block;font-size:14px;font-weight:600;margin:16px 0 6px}
+input,select,textarea{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:11px 14px;min-height:48px}
+input:focus,select:focus,textarea:focus{border-color:var(--red);outline:none}
+.err{color:#c2321c;font-size:14px;margin-top:6px;min-height:0}
+form .btn{width:100%;margin-top:22px}
+.fine{font-size:13px;color:var(--mute);margin-top:12px}
+.done h3{font-size:30px;color:var(--grn)}
+.done .facts{margin-top:18px}
+.visit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.visit>div{border-top:2px solid #f6ede4;padding-top:16px}
+.visit h3{font-size:26px;margin-bottom:10px}
+.hours div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.12);font-size:16px}
+.hours span:last-child{white-space:nowrap}
+.visit a{color:var(--tur)}
+.rim{height:16px;background:repeating-linear-gradient(90deg,var(--red) 0 16px,#e2bd6e 16px 32px,var(--grn) 32px 48px,#e2bd6e 48px 64px)}
+footer{background:var(--night);color:#b9aa9f;padding:30px max(5vw,16px);font-size:14px;border-top:1px solid rgba(255,255,255,.1)}
+footer .in{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}#steam path{animation:none!important}}
+@keyframes rise{0%{opacity:0;transform:translateY(8px)}40%{opacity:.7}100%{opacity:0;transform:translateY(-22px)}}
+@media(max-width:980px){.links{display:none}.hero .in,.story,.coffee,.qr,.book{grid-template-columns:minmax(0,1fr)}.platter{width:min(100%,560px);margin:0 auto;justify-self:center}.events,.visit{grid-template-columns:minmax(0,1fr)}.hero .in{min-height:0}}
+@media(max-width:600px){.nums,.rounds{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr)}.tag{font-size:12px;padding:5px 9px}.tag small{display:none}nav .btn{padding:0 14px}}
+
+.hero{min-height:min(86svh,760px);display:grid;align-items:end;background:#1c110c center/cover no-repeat;position:relative}
+.hero::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,11,7,.92) 0%,rgba(20,11,7,.7) 45%,rgba(20,11,7,.15) 100%),linear-gradient(0deg,rgba(20,11,7,.6),transparent 40%)}
+.hero .in{display:block;min-height:0;max-width:1240px;width:100%}
+.hero .copy{max-width:640px}
+.ph{background:var(--soft);position:relative;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph.miss img{display:none}
+.ph.miss::after{content:attr(data-alt);position:absolute;inset:0;display:grid;place-items:center;padding:16px;text-align:center;color:var(--mute);font-size:14px}
+.dish .ph{aspect-ratio:4/3;border-radius:16px;margin-bottom:8px}
+.storyimg{aspect-ratio:4/3;border-radius:24px;margin-top:30px}
+.plist{margin-top:30px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:8px 22px}
+.plist h3{font-size:22px;padding:14px 0 4px}
+.pi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:14px 0;border-top:1px solid var(--line)}
+.pi b{font-weight:600;font-size:17px}
+.pi .pr{font-weight:600;white-space:nowrap}
+.pi p{grid-column:1/-1;color:var(--mute);font-size:15px}
+.cphotos{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:12px;aspect-ratio:5/4}
+.cphotos .ph{border-radius:20px}
+.cphotos .ph:first-child{grid-row:1/3}
+.ev .ph{height:190px}
+.street{height:clamp(220px,32vw,380px);border-radius:24px;margin-bottom:34px}
+.credit{font-size:13px;color:#9c8b7f;margin-top:8px}
+</style><style>
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.tile{position:relative;border-radius:24px;overflow:hidden;aspect-ratio:4/5;text-decoration:none;color:#fff;display:block}
+.tile .ph{position:absolute;inset:0}
+.tile::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(15,8,5,.85),rgba(15,8,5,0) 55%)}
+.tile span{position:absolute;left:22px;right:22px;bottom:20px;z-index:1}
+.tile b{display:block;font:400 clamp(30px,3vw,40px)/1 'DM Serif Display',serif}
+.tile small{font-size:15px;opacity:.85}
+.take{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,6vw,90px);align-items:center}
+.take .ph{aspect-ratio:4/3;border-radius:28px}
+.bigphone{display:block;font:400 clamp(40px,5vw,64px)/1 'DM Serif Display',serif;color:var(--tur);text-decoration:none;margin-top:26px;white-space:nowrap}
+.note{font-size:14px;color:var(--mute);margin-top:6px}
+@media(max-width:980px){.take{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.tiles{grid-template-columns:minmax(0,1fr)}.tile{aspect-ratio:16/10}}
+</style></head>
+<body>
+<nav aria-label="Main"><div class="in">
+  <a class="logo" href="#top"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="#e7a823"/><circle cx="18" cy="18" r="12" fill="#c8321c"/><circle cx="14" cy="15" r="2.6" fill="#f6e2b0"/><circle cx="22" cy="14" r="2.3" fill="#f6e2b0"/><circle cx="20" cy="22" r="2.6" fill="#f6e2b0"/><circle cx="13" cy="22" r="2" fill="#2f6b3a"/></svg><span><b>Goma</b><small class="am">ጎማ ሬስቶራንት · Tafo</small></span></a>
+  <div class="links"><a href="#menu">Menu</a><a href="#takeaway">Takeaway</a><a href="#table">Order at the table</a><a href="#visit">Find us</a></div>
+  <a class="btn pri" href="tel:+251911190232">Call to order</a>
+</div></nav>
+
+<header class="hero" id="top" role="img" aria-label="A cheese pizza with cherry tomatoes on a wooden board"><div class="in" style="position:relative">
+  <div class="copy">
+    <span class="open"><i></i><span>Eat in or take away · Tafo</span></span>
+    <h1>Burgers, pizza and lasagna, <em>made to order.</em></h1>
+    <p class="lead">Goma is your neighbourhood restaurant around the CCD compound in Tafo. Sit down with friends, or call ahead and pick your order up hot.</p>
+    <div class="acts"><a class="btn pri" href="#menu">See the menu</a><a class="btn" href="tel:+251911190232">Call 0911 19 02 32</a></div>
+  </div>
+</div></header>
+
+<section class="band" id="favs"><div class="in">
+  <div class="mhead"><h2>What Goma is known for</h2></div>
+  <div class="tiles">
+    <a class="tile" href="#menu" data-cat="Burgers">__T_burger__<span><b>Burgers</b><small>Grilled to order, with fries</small></span></a>
+    <a class="tile" href="#menu" data-cat="Pizza">__T_pizza__<span><b>Pizza</b><small>Fresh from the oven</small></span></a>
+    <a class="tile" href="#menu" data-cat="Pasta and lasagna">__T_lasagna__<span><b>Lasagna</b><small>Layered, baked and bubbling</small></span></a>
+  </div>
+</div></section>
+
+<section class="band soft" id="menu"><div class="in">
+  <div class="mhead"><div><h2>The menu</h2><p class="lead" style="margin-top:12px">Prices in birr. Every dish can be packed to take away.</p></div>
+    <div class="tabs" role="tablist" id="tabs"></div></div>
+  <div class="grid" id="dishes"></div>
+</div></section>
+
+<section class="band night" id="takeaway"><div class="in take">
+  <div class="ph" data-img="boxes" data-alt="Takeaway boxes of food on a table"></div>
+  <div><h2>Takeaway, ready when you arrive</h2>
+    <p class="lead" style="margin-top:18px">Call us with your order and tell us when you are coming. We will have it packed and hot, so you can pick it up and go.</p>
+    <a class="bigphone" href="tel:+251911190232">0911 19 02 32</a>
+    <p class="note" style="color:#cdbcae">Tap the number to call from your phone.</p></div>
+</div></section>
+
+<section class="band soft" id="table"><div class="in qr">
+  <div><h2>Order from your table</h2>
+    <p class="lead" style="margin-top:18px">Every table has a small QR code. Scan it with your phone camera to see the menu in Amharic or English, order, and follow your food from the kitchen.</p>
+    <ol class="steps">
+      <li><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#fbe0d9"/><path d="M12 12h8v8h-8zM24 12h8v8h-8zM12 24h8v8h-8zM26 26h6v6h-6z" fill="#c8321c"/></svg><span><b>Scan the code on your table</b>No app to install. The menu opens in your browser.</span></li>
+      <li><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#fbeccb"/><circle cx="22" cy="22" r="10" fill="none" stroke="#a36d06" stroke-width="3"/><path d="M22 16v6l4 3" stroke="#a36d06" stroke-width="3" fill="none"/></svg><span><b>Order and watch it cook</b>Your order goes straight to the kitchen, and you see when it is ready.</span></li>
+      <li><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#dcefdf"/><rect x="14" y="10" width="16" height="24" rx="3" fill="none" stroke="#2f6b3a" stroke-width="3"/><path d="M18 22l3 3 5-6" stroke="#2f6b3a" stroke-width="3" fill="none"/></svg><span><b>Pay how you like</b>Cash with your waiter, or Telebirr and CBE Birr from your phone.</span></li>
+    </ol></div>
+  <div class="phone" aria-label="Example of the table ordering screen"><div class="screen">
+    <div class="sbar"><span>19:42</span><span>Table 4</span></div>
+    <h4>Goma</h4><p class="t">Table 4 · <span class="am">ሰላም!</span> What would you like?</p>
+    <div class="srow"><span><b>Classic burger</b><small>Br 1,000</small></span><span class="plus">+</span></div>
+    <div class="srow"><span><b>Pepperoni pizza</b><small>Br 1,000</small></span><span class="plus">+</span></div>
+    <div class="srow"><span><b>Fresh juice × 2</b><small>Br 2,000</small></span><span class="plus">2</span></div>
+    <div class="sbtn">Send order · Br 4,000</div>
+    <p class="t" style="margin-top:8px">Your earlier order</p>
+    <div class="status"><i class="on"></i><i class="on"></i><i></i></div>
+    <p class="t">Lasagna: in the oven, about 8 minutes</p>
+  </div></div>
+</div></section>
+
+
+<div class="rim" aria-hidden="true"></div>
+<section class="band night" id="visit"><div class="in">
+  <h2 style="margin-bottom:34px">Find us</h2>
+  <div class="visit">
+    <div><h3>Where</h3><p>Tafo, around the CCD compound</p><p style="margin-top:12px"><a href="https://www.google.com/maps/search/?api=1&amp;query=CCD+compound+Tafo">Open in Google Maps</a></p></div>
+    <div><h3>Call us</h3><p>For orders, takeaway and opening hours.</p><p style="margin-top:12px"><a href="tel:+251911190232" style="font:400 30px 'DM Serif Display',serif;text-decoration:none">0911 19 02 32</a></p></div>
+    <div><h3>Takeaway</h3><p>Everything on the menu can be packed to take away. Call ahead and skip the wait.</p></div>
+  </div>
+</div></section>
+<footer><div class="in"><span>Goma Restaurant · <span class="am">ጎማ ሬስቶራንት</span> · Tafo, around the CCD compound</span><span>Menu prices are placeholders for now. <a href="../">Runs on Mesob</a></span></div>
+<div class="in"><p class="credit" id="credits"></p></div></footer>
+<script>
+{
+const $=s=>document.querySelector(s);
+const U=(id,w=900)=>`https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=72`;
+const IMG={
+ hero:[U('1513104890138-7c749659a591',1800),'Ivan Torres'],
+ burger:[U('1561758033-d89a9ad46330'),'Jonathan Borba'],
+ pizza:[U('1565299624946-b28f40a0ae38'),'Chad Montano'],
+ lasagna:[U('1709429790175-b02bb1b19207'),'Emanuel Ekström'],
+ cheese:[U('1610970878459-a0e464d7592b'),'Giorgi Iremadze'],
+ meal:[U('1551782450-a2132b4ba21d'),'sk'],
+ marg:[U('1593504049359-74330189a345'),'Pablo Pacheco'],
+ pepp:[U('1534308983496-4fabb1a015ee'),'Alan Hardman'],
+ special:[U('1604382354936-07c5d9983bd3'),'Shourav Sheikh'],
+ lasagna2:[U('1767065584295-e5879ad624c2'),'Diego Arenas de Rodrigo'],
+ bolo:[U('1761545832779-bc0b4290fc5e'),'Zayed Ahmed Zadu'],
+ vpasta:[U('1657807058952-4fc53587819b'),'Alazar Kassahun'],
+ fries:[U('1630384060421-cb20d0e0649d'),'Mitchell Luo'],
+ wings:[U('1766589221606-08bc21fa1acd'),'Diego Arenas de Rodrigo'],
+ club:[U('1676300184084-de35d56a9a70'),'Orkun Orcan'],
+ juice:[U('1600271886742-f049cd451bba'),'Abhishek Hajare'],
+ avo:[U('1693042442021-41423615ce89'),'Dixit Dhinakaran'],
+ mac:[U('1563090308-5a7889e40542'),'Kenny Kennethh'],
+ boxes:[U('1652862729869-2f4e80c1849d',1200),'Rick Barrett']};
+const ph=(k,alt)=>`<div class="ph" data-img="${k}" data-alt="${alt}"></div>`;
+document.querySelectorAll('.tile').forEach(t=>{const k={Burgers:'burger',Pizza:'pizza','Pasta and lasagna':'lasagna'}[t.dataset.cat];t.innerHTML=t.innerHTML.replace(/__T_\w+__/,ph(k,t.dataset.cat))});
+function fill(root=document){root.querySelectorAll('.ph[data-img]:not([data-done])').forEach(d=>{d.dataset.done=1;const i=document.createElement('img');i.src=IMG[d.dataset.img][0];i.alt=d.dataset.alt;i.loading='lazy';i.decoding='async';i.onerror=()=>d.classList.add('miss');d.prepend(i)})}
+const h=new Image();h.onload=()=>{$('#top').style.backgroundImage=`url("${IMG.hero[0]}")`};h.src=IMG.hero[0];
+const P=1000;
+const MENU=[
+ ['Burgers','Classic beef burger','Grilled beef patty, lettuce, tomato and onion in a toasted bun.','burger',['fav']],
+ ['Burgers','Cheeseburger','Beef patty with melted cheese, pickles and our house sauce.','cheese',[]],
+ ['Burgers','Burger meal','Any burger with a full portion of fries on the side.','meal',[]],
+ ['Pizza','Margherita','Tomato sauce, mozzarella and fresh herbs.','marg',['veg']],
+ ['Pizza','Pepperoni','Tomato sauce, mozzarella and spicy pepperoni.','pepp',['fav']],
+ ['Pizza','Goma special','Sausage, mushrooms, olives and peppers on a cheesy base.','special',[]],
+ ['Pasta and lasagna','Beef lasagna','Layers of pasta, beef ragù and béchamel, baked until golden.','lasagna',['fav']],
+ ['Pasta and lasagna','Cheese lasagna','Extra cheese, baked in its own dish and served bubbling.','lasagna2',['veg']],
+ ['Pasta and lasagna','Spaghetti bolognese','Spaghetti in a slow tomato and beef sauce.','bolo',[]],
+ ['Pasta and lasagna','Vegetable pasta','Spaghetti with broccoli, tomato and garlic.','vpasta',['veg']],
+ ['Sides and more','French fries','Crispy fries, salted and served hot.','fries',['veg']],
+ ['Sides and more','Chicken wings','Fried wings with barbecue sauce.','wings',[]],
+ ['Sides and more','Club sandwich','Chicken, egg, tomato and lettuce in toasted layers, with fries.','club',[]],
+ ['Drinks','Fresh orange juice','Squeezed to order.','juice',['veg']],
+ ['Drinks','Avocado juice','Thick and fresh, with a little lime.','avo',['veg']],
+ ['Drinks','Macchiato','Espresso and steamed milk in a glass.','mac',[]]].map(([c,n,d,img,b])=>({c,n,d,img,b,p:P}));
+const CATS=['Burgers','Pizza','Pasta and lasagna','Sides and more','Drinks'];
+const BADGE={veg:['b-fast','No meat'],fav:['b-fav','Popular']};
+let cat='Burgers';
+function menu(){$('#tabs').innerHTML=CATS.map(c=>`<button class="tab" role="tab" aria-selected="${c===cat}" data-c="${c}">${c}</button>`).join('');
+ $('#dishes').innerHTML=MENU.filter(m=>m.c===cat).map(m=>`<article class="dish">${ph(m.img,m.n)}<div class="top"><h3>${m.n}</h3><span class="pr">Br ${m.p.toLocaleString('en-US')}</span></div><p>${m.d}</p><div class="badges">${m.b.map(x=>`<span class="b ${BADGE[x][0]}">${BADGE[x][1]}</span>`).join('')}<span class="b b-hot" style="background:color-mix(in srgb,var(--mute) 14%,transparent);color:var(--mute)">Takeaway</span></div></article>`).join('');fill($('#menu'))}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){cat=b.dataset.c;menu()}});
+document.querySelectorAll('.tile').forEach(t=>t.addEventListener('click',()=>{cat=t.dataset.cat;menu()}));
+menu();fill();
+$('#credits').textContent='Photos from Unsplash by '+[...new Set(Object.values(IMG).map(v=>v[1]))].join(', ')+'. They are placeholder photos until Goma’s own are ready.';
+}
+</script>
+</body>
+</html>
