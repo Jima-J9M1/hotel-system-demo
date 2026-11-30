@@ -190,7 +190,7 @@ footer ol{margin:10px 0 4px;padding-left:20px;line-height:1.7}
       <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><circle cx="15" cy="20" r="9" fill="#e2442a"/><rect x="12.5" y="4" width="5" height="11" rx="2" fill="#e2442a"/><path d="M23 15 L29 9" stroke="#e2442a" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="18" r="2.2" fill="#ffb29e"/></svg>
       <div><b>Goma Restaurant</b><span class="am">ጎማ ሬስቶራንት · Control system</span></div>
     </div>
-    <div class="clock"><span id="clk"></span><br><span class="am">ሐሙስ ህዳር 17, 2019</span> · Thu 26 Nov 2026</div>
+    <div class="clock"><span id="clk"></span><br><span class="am" id="etd"></span> · <span id="gcd"></span></div>
   </div>
   <nav class="roles" id="roles" aria-label="Portals"></nav>
 </header>
@@ -199,18 +199,19 @@ footer ol{margin:10px 0 4px;padding-left:20px;line-height:1.7}
   <details>
     <summary>Demo walkthrough for the client meeting</summary>
     <ol>
-      <li>Waitress: open Table 11, press Send to kitchen. Serve Table 7, which is already ready.</li>
-      <li>Kitchen: start Table 11, then mark it ready. The Waitress tab lights up.</li>
-      <li>Waitress: mark Table 11 served, then Request bill.</li>
-      <li>Cashier: take Table 11 by Telebirr with a transaction number, then close the shift.</li>
+      <li>Open the <a href="../goma/" target="_blank" rel="noopener">Goma website</a> in another tab, add a burger and a pizza, and order takeaway paid by Telebirr.</li>
+      <li>Kitchen: the online order appears as a new ticket. Start it, then mark it ready, and watch the website's tracking page update.</li>
+      <li>Waitress: hand it over (Mark served). On the website, tap "Call a waiter" for a table order and see the alert here.</li>
+      <li>Cashier: the takeaway bill shows as prepaid with its Telebirr number. Confirm it, then close the shift.</li>
       <li>Verifier: open the morning shift, check statements, see the Br 250 shortage, flag it to the owner.</li>
-      <li>Manager: open the daily report. Owner: see the month and the flagged shift.</li>
+      <li>Manager: see guest ratings and open the daily report. Owner: see the month and the flagged shift.</li>
     </ol>
   </details>
   Sample data for the demo: the restaurant, staff, prices and amounts are made up.
 </footer>
 <div id="modal"></div>
 <div id="toasts" aria-live="polite"></div>
+<script src="../menu.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -223,22 +224,8 @@ const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
 const now=()=>hm(new Date());
 const MIN=60000;
 
-const MENU=[
-{id:'tibs',n:'Special tibs',a:'ልዩ ጥብስ',p:650,c:'Ethiopian'},
-{id:'kitfo',n:'Kitfo',a:'ክትፎ',p:750,c:'Ethiopian'},
-{id:'doro',n:'Doro wot',a:'ዶሮ ወጥ',p:900,c:'Ethiopian'},
-{id:'shiro',n:'Shiro',a:'ሽሮ',p:280,c:'Ethiopian'},
-{id:'beya',n:'Beyaynetu',a:'በያይነቱ',p:350,c:'Ethiopian'},
-{id:'firfir',n:'Firfir',a:'ፍርፍር',p:300,c:'Ethiopian'},
-{id:'pasta',n:'Pasta bolognese',p:380,c:'International'},
-{id:'burger',n:'Beef burger',p:520,c:'International'},
-{id:'club',n:'Club sandwich',p:450,c:'International'},
-{id:'buna',n:'Buna',a:'ቡና',p:50,c:'Drinks'},
-{id:'mac',n:'Macchiato',a:'ማኪያቶ',p:70,c:'Drinks'},
-{id:'shai',n:'Shai',a:'ሻይ',p:40,c:'Drinks'},
-{id:'avo',n:'Avocado juice',p:150,c:'Drinks'},
-{id:'ambo',n:'Sparkling water',p:60,c:'Drinks'},
-{id:'beer',n:'Draft beer',p:110,c:'Drinks'}];
+const MENU=(window.GOMA_MENU||[]).map(m=>({id:m.id,n:m.n,p:m.p,c:m.c}));
+const CATS=[...new Set(MENU.map(m=>m.c))];
 const M=Object.fromEntries(MENU.map(m=>[m.id,m]));
 const PM=[{id:'cash',n:'Cash'},{id:'telebirr',n:'Telebirr'},{id:'cbe',n:'CBE Birr'},{id:'card',n:'Card'}];
 const PMN=Object.fromEntries(PM.map(p=>[p.id,p.n]));
@@ -250,38 +237,54 @@ const SHS={open:['Open','s-ord'],pending:['Needs check','s-rdy'],verified:['Veri
 const chip=(m,k)=>`<span class="chip ${m[k][1]}">${m[k][0]}</span>`;
 
 const T0=Date.now();
-const S={role:'waiter',table:11,cat:'Ethiopian',bill:null,method:'cash',cashIn:'',ref:'',vshift:'m1',soldOut:{club:false},modal:null,copy:'',seq:107,
+const S={role:'waiter',table:11,cat:CATS[0],imp:{},tw:0,callDone:{},bill:null,method:'cash',cashIn:'',ref:'',vshift:'m1',soldOut:{club:false},modal:null,copy:'',seq:107,
  tables:[1,2,3,4,5,6,7,8,9,10,11,12],orders:{},tickets:[],
- items:{tibs:4,kitfo:2,doro:1,shiro:5,beya:3,firfir:4,pasta:1,burger:2,club:1,buna:20,mac:26,shai:12,avo:5,ambo:6,beer:2},
- log:[{t:'15:15',w:'Selam',x:'Took Table 4 in cash, Br 552'},{t:'14:46',w:'Selam',x:'Took Table 6 by Telebirr, Br 1,104'},{t:'14:00',w:'Selam',x:'Opened afternoon shift with float Br 2,000'},{t:'14:00',w:'Meron',x:'Closed morning shift, declared Br 9,893 cash'},{t:'11:02',w:'Tsion',x:'Approved void: 1 Beef burger on Table 4, wrong order'},{t:'07:00',w:'Meron',x:'Opened morning shift with float Br 2,000'}],
+ items:{classic:5,cheese:3,goma:4,chburger:2,meal:2,marg:3,pepp:4,special:2,vpizza:1,lasagna:4,clasagna:1,bolo:2,gchicken:1,fish:1,wrap:2,fries:3,juice:5,mac:6,soda:4,water:3},
+ log:[{t:'15:15',w:'Selam',x:'Took Table 4 in cash, Br 1,265'},{t:'14:46',w:'Selam',x:'Took Table 6 by Telebirr, Br 3,795'},{t:'14:00',w:'Selam',x:'Opened afternoon shift with float Br 2,000'},{t:'14:00',w:'Meron',x:'Closed morning shift, declared Br 20,975 cash'},{t:'11:02',w:'Tsion',x:'Approved void: 1 Cheeseburger on Table 4, wrong order'},{t:'07:00',w:'Meron',x:'Opened morning shift with float Br 2,000'}],
  shifts:[]};
 S.soldOut={};
 function mk(t,w,lines,tk,st,ago,bill){
  S.orders[t]={waiter:w,billReq:!!bill,items:lines.map(([m,q])=>({mid:m,qty:q,tk}))};
  if(tk)S.tickets.push({id:tk,table:t,waiter:w,items:lines,st,ts:T0-ago*MIN});
 }
-mk(2,'Liya',[['buna',2],['firfir',2]],'K101','served',38);
-mk(3,'Marta',[['tibs',1],['shiro',2],['beer',2]],'K102','served',52,true);
-mk(12,'Marta',[['tibs',2],['ambo',2]],'K103','served',44,true);
-mk(5,'Hana',[['kitfo',1],['beya',2],['mac',3]],'K104','cooking',9);
-mk(7,'Hana',[['doro',1],['avo',2]],'K105','ready',17);
-mk(9,'Liya',[['burger',2],['pasta',1]],'K106','new',2);
-mk(11,'Hana',[['club',1],['shai',2]],null);
+mk(2,'Liya',[['mac',2],['club',1]],'K101','served',38);
+mk(3,'Marta',[['pepp',1],['fries',2],['soda',2]],'K102','served',52,true);
+mk(12,'Marta',[['lasagna',2],['water',2]],'K103','served',44,true);
+mk(5,'Hana',[['classic',1],['marg',1],['juice',2]],'K104','cooking',9);
+mk(7,'Hana',[['gchicken',1],['avo',2]],'K105','ready',17);
+mk(9,'Liya',[['goma',2],['bolo',1]],'K106','new',2);
+mk(11,'Hana',[['cheese',1],['fries',1],['juice',2]],null);
 
 const WS=['Hana','Liya','Marta'];
-const mp=[['07:24','cash',345],['07:58','telebirr',621,'TB7K2M9QX1'],['08:31','cash',1035],['08:55','cbe',1966,'FT26330K8P4L'],['09:40','cash',483],['10:12','telebirr',1265,'TB7K3A1ZR8'],['10:47','cash',2381],['11:20','card',3105,'POS 004112'],['11:52','cash',889],['12:15','telebirr',1449,'TB7K4D6NW2'],['12:40','cash',1794],['13:05','cbe',2208,'FT26330M2Q7C'],['13:28','cash',966],['13:51','telebirr',759,'TB7K5H0YT6']];
+const mp=[['07:24','cash',1],['07:58','telebirr',2,'TB7K2M9QX1'],['08:31','cash',2],['08:55','cbe',3,'FT26330K8P4L'],['09:40','cash',1],['10:12','telebirr',2,'TB7K3A1ZR8'],['10:47','cash',4],['11:20','card',5,'POS 004112'],['11:52','cash',2],['12:15','telebirr',3,'TB7K4D6NW2'],['12:40','cash',3],['13:05','cbe',4,'FT26330M2Q7C'],['13:28','cash',2],['13:51','telebirr',2,'TB7K5H0YT6']].map(p=>[p[0],p[1],p[2]*1265,p[3]]);
 S.shifts=[
- {id:'m1',name:'Morning shift',when:'Today',today:true,cashier:'Meron',start:'07:00',end:'14:00',float:2000,st:'pending',declared:9893,denoms:{200:40,100:12,50:9,10:8,5:2,1:3},checked:false,stmt:{TB7K3A1ZR8:1165},note:'',
+ {id:'m1',name:'Morning shift',when:'Today',today:true,cashier:'Meron',start:'07:00',end:'14:00',float:2000,st:'pending',declared:20975,denoms:{200:100,100:5,50:6,10:2,5:1,1:0},checked:false,stmt:{TB7K3A1ZR8:2430},note:'',
   payments:mp.map((p,i)=>({t:p[0],m:p[1],amt:p[2],ref:p[3]||'',w:WS[i%3],table:(i*5)%12+1}))},
  {id:'a1',name:'Afternoon shift',when:'Today',today:true,cashier:'Selam',start:'14:00',end:null,float:2000,st:'open',denoms:{},checked:false,stmt:{},note:'',
-  payments:[{t:'14:20',m:'cash',amt:759,ref:'',w:'Liya',table:1},{t:'14:46',m:'telebirr',amt:1104,ref:'TB7K6P3LS5',w:'Marta',table:6},{t:'15:15',m:'cash',amt:552,ref:'',w:'Hana',table:4}]},
- {id:'y3',name:'Evening shift',when:'Wed 25 Nov',cashier:'Selam',start:'14:00',end:'22:00',float:2000,st:'verified',summary:{cash:11240,telebirr:6980,cbe:3120,card:2450},counted:13240,variance:0,verifier:'Abel',note:'Count matched. All Telebirr references found.'},
- {id:'y2',name:'Morning shift',when:'Wed 25 Nov',cashier:'Meron',start:'07:00',end:'14:00',float:2000,st:'verified',summary:{cash:8120,telebirr:5310,cbe:2960,card:1880},counted:10120,variance:0,verifier:'Abel',note:''}];
+  payments:[{t:'14:20',m:'cash',amt:2530,ref:'',w:'Liya',table:1},{t:'14:46',m:'telebirr',amt:3795,ref:'TB7K6P3LS5',w:'Marta',table:6},{t:'15:15',m:'cash',amt:1265,ref:'',w:'Hana',table:4}]},
+ {id:'y3',name:'Evening shift',when:'Wed 25 Nov',cashier:'Selam',start:'14:00',end:'22:00',float:2000,st:'verified',summary:{cash:24670,telebirr:15180,cbe:7590,card:5060},counted:26670,variance:0,verifier:'Abel',note:'Count matched. All Telebirr references found.'},
+ {id:'y2',name:'Morning shift',when:'Wed 25 Nov',cashier:'Meron',start:'07:00',end:'14:00',float:2000,st:'verified',summary:{cash:18975,telebirr:11385,cbe:6325,card:3795},counted:20975,variance:0,verifier:'Abel',note:''}];
 
+const lbl=(t,code)=>t>=100?'Takeaway '+(code||(S.orders[t]&&S.orders[t].code)||''):'Table '+t;
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function gstat(k,st){if(!k||!k.gid)return;const m=LS.get('goma.status',{});m[k.gid]=st;LS.set('goma.status',m)}
+const pendingCalls=()=>LS.get('goma.calls',[]).filter(c=>!S.callDone[c.id]&&Date.now()-c.ts<3600000);
+const fbList=()=>LS.get('goma.feedback',[]).filter(f=>Date.now()-f.ts<7*86400000);
+function importGuest(quiet){const st=LS.get('goma.status',{});let n=0;
+ LS.get('goma.orders',[]).forEach(g=>{if(S.imp[g.id]||Date.now()-g.ts>6*3600000||st[g.id]==='paid'||st[g.id]==='served')return;S.imp[g.id]=1;
+  const lines=g.items.filter(([m])=>M[m]);if(!lines.length)return;n++;const id='K'+(++S.seq);let t;
+  if(g.type==='table'){t=g.table;const o=S.orders[t]||(S.orders[t]={waiter:'Hana',items:[],billReq:false});lines.forEach(([m,q])=>o.items.push({mid:m,qty:q,tk:id}));if(g.pay!=='cash')o.pre={m:g.pay,ref:g.ref};o.qr=true}
+  else{t=100+(++S.tw);S.orders[t]={waiter:'Online',items:lines.map(([m,q])=>({mid:m,qty:q,tk:id})),billReq:true,take:true,code:g.code,guest:g.name,pre:g.pay!=='cash'?{m:g.pay,ref:g.ref}:null}}
+  S.tickets.push({id,table:t,code:g.type==='table'?null:g.code,waiter:g.type==='table'?S.orders[t].waiter:'Online',items:lines,st:st[g.id]==='cooking'?'cooking':st[g.id]==='ready'?'ready':'new',ts:g.ts,gid:g.id,web:g.type==='table'?'QR order':'Online order',note:g.note||''});
+  log('Guest',`${g.type==='table'?'QR order from Table '+t:'Online takeaway '+g.code} by ${g.name}, ${br(g.tot)}${g.pay!=='cash'?' paid by '+PMN[g.pay]:''}`);
+  if(!quiet)toast(`New ${g.type==='table'?'QR order from Table '+t:'online takeaway order '+g.code} · sent to the kitchen`,'ok')});return n}
+window.addEventListener('storage',e=>{if(e.key==='goma.orders'){if(importGuest())render()}else if(e.key==='goma.calls'){const c=pendingCalls().slice(-1)[0];if(c)toast(`Table ${c.table} is calling a waiter`,'bad');render()}else if(e.key==='goma.feedback'){toast('New guest feedback received','ok');render()}});
+function etDate(d=new Date()){const MO=['መስከረም','ጥቅምት','ኅዳር','ታኅሣሥ','ጥር','የካቲት','መጋቢት','ሚያዝያ','ግንቦት','ሰኔ','ሐምሌ','ነሐሴ','ጳጉሜ'],WD=['እሑድ','ሰኞ','ማክሰኞ','ረቡዕ','ሐሙስ','ዓርብ','ቅዳሜ'];const y=d.getFullYear(),ny=new Date((d<new Date(y,8,11)?y-1:y),8,(((d<new Date(y,8,11)?y:y+1))%4===0?12:11)),dd=Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate())-ny)/864e5),ey=ny.getFullYear()-7;return `${WD[d.getDay()]} ${MO[Math.floor(dd/30)]} ${dd%30+1}, ${ey}`}
+const gDate=(d=new Date())=>d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
 const tkt=id=>S.tickets.find(k=>k.id===id);
 const itemsTxt=ls=>ls.map(([m,q])=>(q>1?q+' × ':'')+M[m].n).join(', ');
 function tstat(t){const o=S.orders[t];if(!o||!o.items.length)return'free';if(o.billReq)return'bill';if(o.items.some(l=>!l.tk))return'ordering';const s=o.items.map(l=>tkt(l.tk).st);if(s.includes('ready'))return'ready';if(s.some(x=>x==='new'||x==='cooking'))return'kitchen';return'eating'}
-function calc(o){const sub=o.items.reduce((s,l)=>s+M[l.mid].p*l.qty,0),svc=Math.round(sub*.1),vat=Math.round((sub+svc)*.15);return{sub,svc,vat,tot:sub+svc+vat}}
+function calc(o){const sub=o.items.reduce((s,l)=>s+M[l.mid].p*l.qty,0),svc=o.take?0:Math.round(sub*.1),vat=Math.round((sub+svc)*.15);return{sub,svc,vat,tot:sub+svc+vat}}
 const openShift=()=>S.shifts.find(s=>s.st==='open');
 const vsh=()=>S.shifts.find(s=>s.id===S.vshift);
 function totals(sh){const t=sh.summary?{...sh.summary}:{cash:0,telebirr:0,cbe:0,card:0};if(!sh.summary)sh.payments.forEach(p=>t[p.m]+=p.amt);t.all=t.cash+t.telebirr+t.cbe+t.card;return t}
@@ -301,7 +304,8 @@ function vWaiter(){
  const unsent=o.items.some(l=>!l.tk);
  const served=o.items.length&&o.items.every(l=>l.tk&&tkt(l.tk).st==='served');
  return `<div class="vh"><div><h1>Floor and orders</h1><p class="sub">Hana, waitress. Pick a table, add items, send to the kitchen.</p></div><span class="sub">${S.tables.filter(x=>tstat(x)!=='free').length} of 12 tables busy</span></div>
- ${ready.length?`<div class="alert">${ready.map(k=>`<div class="al"><span><b>Table ${k.table} is ready</b> · ${esc(itemsTxt(k.items))}</span><button class="btn ok sm" data-a="serve" data-v="${k.id}">Mark served</button></div>`).join('')}</div>`:''}
+ ${ready.length?`<div class="alert">${ready.map(k=>`<div class="al"><span><b>${lbl(k.table,k.code)} is ready</b> · ${esc(itemsTxt(k.items))}</span><button class="btn ok sm" data-a="serve" data-v="${k.id}">Mark served</button></div>`).join('')}</div>`:''}
+ ${pendingCalls().length?`<div class="alert">${pendingCalls().map(c=>`<div class="al"><span><b>Table ${c.table} is calling a waiter</b> · from the QR menu, ${Math.max(0,Math.round((Date.now()-c.ts)/60000))} min ago</span><button class="btn sm" data-a="calldone" data-v="${c.id}">On my way</button></div>`).join('')}</div>`:''}
  <div class="grid2">
  <section class="card"><div class="ch"><h2>Tables</h2></div>
  <div class="tables">${S.tables.map(x=>{const oo=S.orders[x];return `<button class="tb" data-a="table" data-v="${x}" aria-pressed="${x===t}"><span class="num">${x}</span>${chip(ST,tstat(x))}<span class="tw">${oo&&oo.items.length?esc(oo.waiter)+' · '+br(calc(oo).sub):'Open'}</span></button>`}).join('')}</div></section>
@@ -311,36 +315,37 @@ function vWaiter(){
  <div class="tot"><span>Subtotal</span><b>${br(c.sub)}</b></div>
  <p class="fine">Service 10% and VAT 15% are added at the cashier.</p>
  <div class="acts"><button class="btn pri" data-a="send" ${unsent?'':'disabled'}>Send to kitchen</button><button class="btn" data-a="reqbill" ${served&&!o.billReq?'':'disabled'}>${o.billReq?'Bill sent to cashier':'Request bill'}</button></div>
- <h3>Menu</h3><div class="cats">${['Ethiopian','International','Drinks'].map(x=>`<button class="pill" data-a="cat" data-v="${x}" aria-pressed="${x===S.cat}">${x}</button>`).join('')}</div>
+ <h3>Menu</h3><div class="cats">${CATS.map(x=>`<button class="pill" data-a="cat" data-v="${x}" aria-pressed="${x===S.cat}">${x}</button>`).join('')}</div>
  ${MENU.filter(m=>m.c===S.cat).map(m=>{const so=S.soldOut[m.id];return `<div class="mi${so?' so':''}"><div class="mn"><b>${esc(m.n)}</b>${m.a?`<span class="am">${m.a}</span>`:''}</div><span class="amt">${so?'Sold out':br(m.p)}</span><button class="ib add" data-a="add" data-v="${m.id}" aria-label="Add ${esc(m.n)}" ${so||o.billReq?'disabled':''}>+</button></div>`}).join('')}
  </section></div>`;
 }
 
 function vKitchen(){
- const col=(st,title)=>{const ks=S.tickets.filter(k=>k.st===st).sort((a,b)=>a.ts-b.ts);return `<div class="col"><div class="ch"><h2>${title}</h2><span class="chip ${TKS[st][1]}">${ks.length}</span></div>${ks.map(k=>`<article class="slip"><div class="sh"><span class="tn">Table ${k.table}</span><span class="timer" data-ts="${k.ts}"></span></div><span class="fine">${esc(k.waiter)} · ticket ${k.id}</span><ul>${k.items.map(([m,q])=>`<li><b>${q}×</b>${esc(M[m].n)}${M[m].a?` <span class="am">${M[m].a}</span>`:''}</li>`).join('')}</ul>${st==='new'?`<button class="btn wide" data-a="kstart" data-v="${k.id}">Start cooking</button>`:st==='cooking'?`<button class="btn ok wide" data-a="kready" data-v="${k.id}">Mark ready</button>`:`<p class="fine">Waiting for ${esc(k.waiter)} to pick up.</p>`}</article>`).join('')||'<p class="empty">Nothing here.</p>'}</div>`};
+ const col=(st,title)=>{const ks=S.tickets.filter(k=>k.st===st).sort((a,b)=>a.ts-b.ts);return `<div class="col"><div class="ch"><h2>${title}</h2><span class="chip ${TKS[st][1]}">${ks.length}</span></div>${ks.map(k=>`<article class="slip"><div class="sh"><span class="tn">${lbl(k.table,k.code)}</span><span class="timer" data-ts="${k.ts}"></span></div><span class="fine">${k.web?`<span class="chip s-rdy" style="margin-right:6px">${k.web}</span>`:''}${esc(k.waiter)} · ticket ${k.id}</span><ul>${k.items.map(([m,q])=>`<li><b>${q}×</b>${esc(M[m].n)}${M[m].a?` <span class="am">${M[m].a}</span>`:''}</li>`).join('')}</ul>${k.note?`<p class="fine" style="margin:-4px 0 10px">Note: ${esc(k.note)}</p>`:''}${st==='new'?`<button class="btn wide" data-a="kstart" data-v="${k.id}">Start cooking</button>`:st==='cooking'?`<button class="btn ok wide" data-a="kready" data-v="${k.id}">Mark ready</button>`:`<p class="fine">Waiting for ${esc(k.waiter)} to pick up.</p>`}</article>`).join('')||'<p class="empty">Nothing here.</p>'}</div>`};
  return `<div class="vh"><div><h1>Kitchen tickets</h1><p class="sub">Chef Dawit. Tickets turn red after 15 minutes.</p></div><span class="sub">Average ticket today: 14 min</span></div>
  <div class="rail">${col('new','New')}${col('cooking','Cooking')}${col('ready','Ready')}</div>`;
 }
 
 function vCashier(){
- const bills=S.tables.filter(t=>S.orders[t]&&S.orders[t].billReq);
+ const bills=Object.keys(S.orders).map(Number).filter(t=>S.orders[t].billReq).sort((a,b)=>a-b);
+ if(S.bill!=null&&S.bill!==S.billInit&&S.orders[S.bill]){S.billInit=S.bill;const pr=S.orders[S.bill].pre;S.method=pr?pr.m:'cash';S.ref=pr?pr.ref:'';S.cashIn=''}
  if(!bills.includes(S.bill))S.bill=bills[0]??null;
  const sh=openShift(),tt=totals(sh);
  let pay='';
  if(S.bill!=null){const o=S.orders[S.bill],c=calc(o),q=[...new Set([c.tot,Math.ceil(c.tot/100)*100,Math.ceil(c.tot/500)*500,Math.ceil(c.tot/1000)*1000])];
- pay=`<div class="paygrid"><div class="rcpt"><div class="rc-h"><b>Goma Restaurant</b><span class="am">ጎማ ሬስቶራንት</span><span>Table ${S.bill} · ${esc(o.waiter)} · ${now()}</span></div>
+ pay=`<div class="paygrid"><div class="rcpt"><div class="rc-h"><b>Goma Restaurant</b><span class="am">ጎማ ሬስቶራንት</span><span>${lbl(S.bill)} · ${esc(o.waiter)} · ${now()}</span></div>
  ${o.items.map(l=>`<div class="rc-r"><span>${l.qty} × ${esc(M[l.mid].n)}</span><span>${br(M[l.mid].p*l.qty)}</span></div>`).join('')}
- <div class="rc-sep"></div><div class="rc-r"><span>Subtotal</span><span>${br(c.sub)}</span></div><div class="rc-r"><span>Service 10%</span><span>${br(c.svc)}</span></div><div class="rc-r"><span>VAT 15%</span><span>${br(c.vat)}</span></div><div class="rc-sep"></div><div class="rc-r big"><span>Total</span><span>${br(c.tot)}</span></div></div>
+ <div class="rc-sep"></div><div class="rc-r"><span>Subtotal</span><span>${br(c.sub)}</span></div>${o.take?'':`<div class="rc-r"><span>Service 10%</span><span>${br(c.svc)}</span></div>`}<div class="rc-r"><span>VAT 15%</span><span>${br(c.vat)}</span></div><div class="rc-sep"></div><div class="rc-r big"><span>Total</span><span>${br(c.tot)}</span></div></div>
  <div><h2>Payment</h2><div class="seg" style="margin-top:10px">${PM.map(m=>`<button class="pill" data-a="method" data-v="${m.id}" aria-pressed="${S.method===m.id}">${m.n}</button>`).join('')}</div>
  ${S.method==='cash'?`<label for="cashIn">Cash received</label><input id="cashIn" inputmode="numeric" value="${esc(S.cashIn)}" placeholder="Amount in birr"><div class="quick">${q.map(v=>`<button class="pill" data-a="qcash" data-v="${v}">${br(v)}</button>`).join('')}</div><div class="chg" id="chg"></div>`
  :`<label for="ref">${PMN[S.method]} ${S.method==='card'?'slip number':'transaction number'}</label><input id="ref" value="${esc(S.ref)}" autocomplete="off" placeholder="${S.method==='telebirr'?'e.g. TB7K8M2QX4':S.method==='cbe'?'e.g. FT26330A1B2C':'e.g. POS 004127'}"><p class="fine">Copy it from the customer's payment SMS or the POS slip. The verifier checks it against the statement.</p>`}
  <p class="err" id="perr"></p><button class="btn pri wide" data-a="pay">Confirm ${br(c.tot)}</button></div></div>`}
  return `<div class="vh"><div><h1>Cashier</h1><p class="sub">Selam. Take payment for requested bills, then close the shift.</p></div></div>
  <div class="grid2"><section class="card"><div class="ch"><h2>Bills waiting</h2><span class="chip s-bill">${bills.length}</span></div>
- <div class="list">${bills.map(t=>{const o=S.orders[t];return `<button class="li" data-a="bill" data-v="${t}" aria-pressed="${t===S.bill}"><span><b>Table ${t}</b><small>${esc(o.waiter)} · ${o.items.reduce((s,l)=>s+l.qty,0)} items</small></span><b class="amt">${br(calc(o).tot)}</b></button>`}).join('')||'<p class="empty">No bills waiting. When a waitress presses Request bill, it shows up here.</p>'}</div>${pay}</section>
+ <div class="list">${bills.map(t=>{const o=S.orders[t];return `<button class="li" data-a="bill" data-v="${t}" aria-pressed="${t===S.bill}"><span><b>${lbl(t)}</b><small>${o.take?esc(o.guest||'Online'):esc(o.waiter)} · ${o.items.reduce((s,l)=>s+l.qty,0)} items${o.pre?' · prepaid by '+PMN[o.pre.m]:''}${o.take?' · takeaway':''}</small></span><b class="amt">${br(calc(o).tot)}</b></button>`}).join('')||'<p class="empty">No bills waiting. When a waitress presses Request bill, it shows up here.</p>'}</div>${pay}</section>
  <section class="card"><div class="ch"><h2>${sh.name}</h2>${chip(SHS,'open')}</div><p class="fine">${sh.cashier} · since ${sh.start}</p>
  <div class="rows">${rw('Opening float',br(sh.float))}${rw('Cash sales',br(tt.cash))}${rw('Expected in drawer',br(sh.float+tt.cash),'st')}${rw('Telebirr',br(tt.telebirr))}${rw('CBE Birr',br(tt.cbe))}${rw('Card',br(tt.card))}${rw('Total sales · '+sh.payments.length+' bills',br(tt.all),'st')}</div>
- <h3>Latest payments</h3><div class="rows">${sh.payments.slice(-5).reverse().map(p=>rw(`${p.t} · Table ${p.table} · ${PMN[p.m]}`,br(p.amt))).join('')||'<p class="empty">None yet.</p>'}</div>
+ <h3>Latest payments</h3><div class="rows">${sh.payments.slice(-5).reverse().map(p=>rw(`${p.t} · ${lbl(p.table,p.code)} · ${PMN[p.m]}`,br(p.amt))).join('')||'<p class="empty">None yet.</p>'}</div>
  <button class="btn wide" data-a="closeShift">Close shift and send to verifier</button></section></div>`;
 }
 function updChg(){const el=$('#chg');if(!el||S.bill==null)return;const c=calc(S.orders[S.bill]),g=+S.cashIn;el.innerHTML=!g?'':g>=c.tot?`Change to give: <b>${br(g-c.tot)}</b>`:`<span class="warn">Short by ${br(c.tot-g)}</span>`}
@@ -378,8 +383,9 @@ function vManager(){
  <section class="card"><div class="ch"><h2>By payment method</h2></div>${bars(PM.map(m=>[m.n,by[m.id]]),0)}</section>
  <section class="card"><div class="ch"><h2>Top items by sales</h2></div>${bars(top,0)}</section>
  <section class="card"><div class="ch"><h2>Sales by waitress</h2></div>${bars(Object.entries(bw).sort((a,b)=>b[1]-a[1]),0)}</section>
- <section class="card"><div class="ch"><h2>Menu availability</h2></div>${MENU.filter(m=>m.c!=='Drinks').map(m=>`<div class="tog"><span>${esc(m.n)}</span><button class="sw" role="switch" aria-checked="${!S.soldOut[m.id]}" aria-label="${esc(m.n)} available" data-a="sold" data-v="${m.id}"></button></div>`).join('')}<p class="fine">Turning an item off greys it out on the waitress menu.</p></section>
+ <section class="card"><div class="ch"><h2>Menu availability</h2></div>${MENU.filter(m=>m.c!=='Drinks'&&m.c!=='Desserts').map(m=>`<div class="tog"><span>${esc(m.n)}</span><button class="sw" role="switch" aria-checked="${!S.soldOut[m.id]}" aria-label="${esc(m.n)} available" data-a="sold" data-v="${m.id}"></button></div>`).join('')}<p class="fine">Turning an item off greys it out on the waitress menu.</p></section>
  <section class="card"><div class="ch"><h2>Shifts today</h2></div><div class="rows">${S.shifts.filter(s=>s.today).map(s=>`<div class="rw"><span>${s.name} · ${s.cashier}<br><small class="fine">${br(totals(s).all)}${s.variance?' · '+sgn(s.variance):''}</small></span><span>${chip(SHS,s.st)}</span></div>`).join('')}</div></section>
+ <section class="card"><div class="ch"><h2>Guest feedback</h2>${fbList().length?`<span class="chip s-eat">${(fbList().reduce((a,f)=>a+f.stars,0)/fbList().length).toFixed(1)} of 5</span>`:''}</div>${fbList().length?fbList().slice(-5).reverse().map(f=>`<div class="rw"><span>${'★'.repeat(f.stars)}${'☆'.repeat(5-f.stars)} · ${esc(f.code)}<br><small class="fine">${esc(f.text||'No comment')}</small></span><span class="fine">${new Date(f.ts).toTimeString().slice(0,5)}</span></div>`).join(''):'<p class="fine">Guests rate their order on the website after it is served. Ratings appear here.</p>'}</section>
  <section class="card"><div class="ch"><h2>Activity log</h2></div><div class="log">${S.log.map(l=>`<div><time>${l.t}</time><b>${esc(l.w)}</b> ${esc(l.x)}</div>`).join('')}</div></section>
  </div>`;
 }
@@ -405,7 +411,7 @@ function drawChart(){const s=$('#chart');if(!s)return;const W=s.clientWidth,H=s.
  g+=`<text class="ax" x="${l+26*bw+2}" y="${tp+ih-ih*t/mx+12}">${W<520?'':'today '}${shortBr(t)}</text>`;s.innerHTML=g}
 const ro=new ResizeObserver(()=>drawChart());
 
-function zText(){const{ps,by,bw,tot}=dayStats(),vat=tot*15/115;return `GOMA RESTAURANT · DAILY REPORT\nThu 26 Nov 2026 · ህዳር 17, 2019\nPrinted ${now()} by Tsion\n------------------------------\nBills paid        ${ps.length}\nTotal sales       ${br(tot)}\nAverage bill      ${br(ps.length?tot/ps.length:0)}\nVAT included      ${br(vat)}\n------------------------------\n${PM.map(m=>(m.n+'                  ').slice(0,18)+br(by[m.id])).join('\n')}\n------------------------------\n${Object.entries(bw).map(([w,v])=>(w+'                  ').slice(0,18)+br(v)).join('\n')}\n------------------------------\n${S.shifts.filter(s=>s.today).map(s=>`${s.name} (${s.cashier}): ${SHS[s.st][0]}${s.variance?' '+sgn(s.variance):''}`).join('\n')}`}
+function zText(){const{ps,by,bw,tot}=dayStats(),vat=tot*15/115;return `GOMA RESTAURANT · DAILY REPORT\n${gDate()} · ${etDate()}\nPrinted ${now()} by Tsion\n------------------------------\nBills paid        ${ps.length}\nTotal sales       ${br(tot)}\nAverage bill      ${br(ps.length?tot/ps.length:0)}\nVAT included      ${br(vat)}\n------------------------------\n${PM.map(m=>(m.n+'                  ').slice(0,18)+br(by[m.id])).join('\n')}\n------------------------------\n${Object.entries(bw).map(([w,v])=>(w+'                  ').slice(0,18)+br(v)).join('\n')}\n------------------------------\n${S.shifts.filter(s=>s.today).map(s=>`${s.name} (${s.cashier}): ${SHS[s.st][0]}${s.variance?' '+sgn(s.variance):''}`).join('\n')}`}
 function mText(){const m=month();return `GOMA RESTAURANT · MONTHLY REPORT\nNovember 2026 · Hidar 2019, day 1 to 26\n------------------------------\nSales             ${br(m.rev)}\nExpenses          ${br(m.exp)}\nNet profit        ${br(m.profit)}\nOn pace for       ${br(m.proj)}\n------------------------------\n${EXP.map(e=>e[0]+': '+br(e[1])).join('\n')}\n------------------------------\nShifts verified   ${m.ver}\nShifts flagged    ${m.flagged.length}\nNet variance      ${sgn(m.var)}`}
 const rptModal=(h,txt)=>{S.copy=txt;S.modal=`<div class="ch"><h2>${h}</h2><button class="btn sm" data-a="mclose">Close</button></div><pre class="rpt">${esc(txt)}</pre><div class="acts"><button class="btn pri" data-a="copy">Copy report</button></div>`};
 
@@ -415,16 +421,16 @@ const A={
  add:v=>{let o=S.orders[S.table];if(!o)o=S.orders[S.table]={waiter:'Hana',items:[],billReq:false};const l=o.items.find(x=>!x.tk&&x.mid===v);l?l.qty++:o.items.push({mid:v,qty:1,tk:null})},
  inc:v=>{S.orders[S.table].items[v].qty++},
  dec:v=>{const o=S.orders[S.table],l=o.items[v];if(--l.qty<=0)o.items.splice(v,1);if(!o.items.length)delete S.orders[S.table]},
- send:()=>{const o=S.orders[S.table],ls=o.items.filter(l=>!l.tk),id='K'+(++S.seq);ls.forEach(l=>l.tk=id);S.tickets.push({id,table:S.table,waiter:o.waiter,items:ls.map(l=>[l.mid,l.qty]),st:'new',ts:Date.now()});log(o.waiter,`Sent Table ${S.table} to kitchen (${id})`);toast(`Table ${S.table} sent to the kitchen`)},
- serve:v=>{const k=tkt(v);k.st='served';log(k.waiter,`Served Table ${k.table}`);toast(`Table ${k.table} served`,'ok')},
- reqbill:()=>{const o=S.orders[S.table];o.billReq=true;log(o.waiter,`Requested bill for Table ${S.table}, ${br(calc(o).tot)}`);toast(`Bill for Table ${S.table} sent to the cashier`)},
- kstart:v=>{const k=tkt(v);k.st='cooking';log('Chef Dawit',`Started Table ${k.table}`)},
- kready:v=>{const k=tkt(v);k.st='ready';log('Chef Dawit',`Table ${k.table} ready`);toast(`Table ${k.table} is ready. ${k.waiter} notified.`,'ok')},
+ send:()=>{const o=S.orders[S.table],ls=o.items.filter(l=>!l.tk),id='K'+(++S.seq);ls.forEach(l=>l.tk=id);S.tickets.push({id,table:S.table,waiter:o.waiter,items:ls.map(l=>[l.mid,l.qty]),st:'new',ts:Date.now()});log(o.waiter,`Sent ${lbl(S.table)} to kitchen (${id})`);toast(`${lbl(S.table)} sent to the kitchen`)},
+ serve:v=>{const k=tkt(v);k.st='served';gstat(k,'served');log(k.waiter,`Served ${lbl(k.table,k.code)}`);toast(`${lbl(k.table,k.code)} served`,'ok')},
+ reqbill:()=>{const o=S.orders[S.table];o.billReq=true;log(o.waiter,`Requested bill for ${lbl(S.table)}, ${br(calc(o).tot)}`);toast(`Bill for ${lbl(S.table)} sent to the cashier`)},
+ kstart:v=>{const k=tkt(v);k.st='cooking';gstat(k,'cooking');log('Chef Dawit',`Started ${lbl(k.table,k.code)}`)},
+ kready:v=>{const k=tkt(v);k.st='ready';gstat(k,'ready');log('Chef Dawit',`${lbl(k.table,k.code)} ready`);toast(`${lbl(k.table,k.code)} is ready. ${k.waiter} notified.`,'ok')},
  bill:v=>{S.bill=+v;S.cashIn='';S.ref=''},method:v=>{S.method=v;S.ref=''},qcash:v=>{S.cashIn=v},
  pay:()=>{const t=S.bill,o=S.orders[t],c=calc(o),e=$('#perr');let ref='',chg=0;
   if(S.method==='cash'){const g=+S.cashIn;if(!g){e.textContent='Enter the cash received, or tap an amount.';return false}if(g<c.tot){e.textContent=`That is ${br(c.tot-g)} less than the total.`;return false}chg=g-c.tot}
-  else{ref=S.ref.trim().toUpperCase();if(ref.length<6){e.textContent='Enter the transaction number from the SMS or slip (at least 6 characters).';return false}if(todayPays().some(p=>p.ref===ref)){e.textContent='This transaction number was already used today. Ask the customer to show the SMS again.';return false}}
-  const sh=openShift();sh.payments.push({t:now(),m:S.method,amt:c.tot,ref,w:o.waiter,table:t});o.items.forEach(l=>S.items[l.mid]=(S.items[l.mid]||0)+l.qty);
+  else{ref=S.ref.trim().toUpperCase();if(ref.length<6){e.textContent='Enter the transaction number from the SMS or slip (at least 6 characters).';return false}if(todayPays().some(p=>p.ref===ref)&&!(o.pre&&o.pre.ref===ref)){e.textContent='This transaction number was already used today. Ask the customer to show the SMS again.';return false}}
+  const sh=openShift();sh.payments.push({t:now(),m:S.method,amt:c.tot,ref,w:o.waiter,table:t,code:o.code});S.tickets.filter(k=>k.table===t&&k.gid).forEach(k=>gstat(k,'paid'));o.items.forEach(l=>S.items[l.mid]=(S.items[l.mid]||0)+l.qty);
   delete S.orders[t];S.tickets=S.tickets.filter(k=>k.table!==t||k.st!=='served');S.bill=null;S.cashIn='';S.ref='';
   log('Selam',`Took Table ${t} ${S.method==='cash'?'in cash':'by '+PMN[S.method]}, ${br(c.tot)}`);
   S.modal=`<h2>Payment recorded</h2><div class="rows" style="margin-top:12px">${rw('Table',t)}${rw('Method',PMN[S.method])}${ref?rw('Reference',esc(ref)):''}${rw('Total',br(c.tot),'st')}${S.method==='cash'?rw('Change to give',br(chg),'st'):''}</div><p class="fine">Table ${t} is free again. Receipt sent to the printer.</p><div class="acts"><button class="btn pri" data-a="mclose">Done</button></div>`},
@@ -439,12 +445,13 @@ const A={
  sold:v=>{S.soldOut[v]=!S.soldOut[v];log('Tsion',`Marked ${M[v].n} ${S.soldOut[v]?'sold out':'available'}`)},
  zreport:()=>rptModal('Daily report',zText()),mreport:()=>rptModal('Monthly report',mText()),
  copy:()=>{try{navigator.clipboard.writeText(S.copy).then(()=>toast('Report copied','ok'),()=>toast('Copy was blocked here. Select the text instead.'))}catch(e){toast('Copy was blocked here. Select the text instead.')}return false},
- mclose:()=>{S.modal=null}};
+ mclose:()=>{S.modal=null},
+ calldone:v=>{S.callDone[v]=1;log('Hana','Answered a waiter call')}};
 function finish(st){const sh=vsh(),tt=totals(sh),c=counted(sh),v=c-(sh.float+tt.cash)+digDiff(sh);sh.st=st;sh.counted=c;sh.variance=v;sh.verifier='Abel';
  log('Abel',`${st==='verified'?'Verified':'Flagged'} ${sh.name.toLowerCase()} (${sh.cashier}), variance ${sgn(v)}`);toast(st==='verified'?'Shift verified':`Flagged to the owner: ${sgn(v)}`,st==='verified'?'ok':'bad');const nx=S.shifts.find(s=>s.st==='pending');if(nx)S.vshift=nx.id}
 
 function render(){
- const badge={waiter:S.tickets.filter(k=>k.st==='ready').length,kitchen:S.tickets.filter(k=>k.st==='new').length,cashier:S.tables.filter(t=>S.orders[t]&&S.orders[t].billReq).length,verifier:S.shifts.filter(s=>s.st==='pending').length};
+ const badge={waiter:S.tickets.filter(k=>k.st==='ready').length+pendingCalls().length,kitchen:S.tickets.filter(k=>k.st==='new').length,cashier:Object.values(S.orders).filter(o=>o.billReq).length,verifier:S.shifts.filter(s=>s.st==='pending').length};
  const nav=$('#roles'),sl=nav.scrollLeft;
  nav.innerHTML=ROLES.map(r=>`<button class="rt" data-a="role" data-v="${r.id}" aria-pressed="${S.role===r.id}"><span><b>${r.n}</b><small>${r.p}</small></span>${badge[r.id]?`<span class="badge">${badge[r.id]}</span>`:''}</button>`).join('');nav.scrollLeft=sl;
  $('#view').innerHTML={waiter:vWaiter,kitchen:vKitchen,cashier:vCashier,verifier:vVerifier,manager:vManager,owner:vOwner}[S.role]();
@@ -461,7 +468,9 @@ document.addEventListener('input',e=>{const el=e.target;
  else if(el.id==='vnote')vsh().note=el.value;
  else if(/^d\d+$/.test(el.id)){const sh=vsh(),n=+el.id.slice(1);sh.denoms[n]=el.value.replace(/\D/g,'');$('#dv'+n).textContent=br(n*(+sh.denoms[n]||0));$('#vcount').textContent=br(counted(sh));$('#vverdict').innerHTML=verdict(sh)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.modal){S.modal=null;render()}});
+importGuest(true);
 const h=location.hash.slice(1);if(ROLES.some(r=>r.id===h))S.role=h;
+document.getElementById('etd').textContent=etDate();document.getElementById('gcd').textContent=gDate();
 render();
 }
 </script>
