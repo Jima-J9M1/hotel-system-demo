@@ -238,6 +238,37 @@ footer .in{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .toastg{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:70;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:15px;max-width:calc(100% - 32px)}
 body.lock{overflow:hidden}
 @media(max-width:600px){.links{display:none}.myo{padding:0 12px}nav .btn.pri{display:none}}
+.dlink{display:block;color:inherit;text-decoration:none;cursor:pointer}
+.dlink:hover h3{text-decoration:underline}
+.dlink .ph{transition:transform .25s}
+.dlink:hover .ph img{transform:scale(1.03)}
+.ph img{transition:transform .35s}
+#detail{position:fixed;inset:0;z-index:55;background:var(--bg);overflow:auto;display:none}
+#detail.on{display:block}
+.dt-top{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px max(5vw,16px);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.dt-top .back{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.dt{max-width:1240px;margin:0 auto;padding:clamp(20px,4vw,48px) max(5vw,16px) 120px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:start}
+.dt .hero-ph{aspect-ratio:4/3;border-radius:28px;position:sticky;top:90px}
+.dt .crumb{font-size:14px;color:var(--mute)}
+.dt .crumb button{background:none;border:0;padding:0;color:var(--red);font:inherit;cursor:pointer;text-decoration:underline}
+.dt h1{font-size:clamp(40px,5vw,64px);margin-top:8px}
+.dt .price{font:400 34px 'DM Serif Display',serif;color:var(--red);margin-top:10px}
+.facts2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px}
+.facts2 div{background:var(--soft);border-radius:16px;padding:12px 14px}
+.facts2 span{display:block;font-size:13px;color:var(--mute)}
+.facts2 b{font-size:16px}
+.buy{margin-top:24px;padding:20px;border:1px solid var(--line);border-radius:22px;background:var(--card)}
+.buy .row2{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.qbig{display:flex;align-items:center;gap:10px}
+.qbig b{font-size:22px;min-width:2ch;text-align:center}
+.buy .btn{width:100%;margin-top:16px;min-height:54px;font-size:17px}
+.incart{margin-top:10px;font-size:14px;color:var(--grn);font-weight:600}
+.more{grid-column:1/-1;margin-top:20px}
+.more h2{font-size:clamp(28px,3vw,40px);margin-bottom:18px}
+.share{background:none;border:0;color:var(--mute);font:500 14px Inter,sans-serif;cursor:pointer;text-decoration:underline;padding:8px 0}
+.cl small.n{color:var(--ink);font-style:italic}
+@media(max-width:860px){.dt{grid-template-columns:minmax(0,1fr)}.dt .hero-ph{position:relative;top:auto}.facts2{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:420px){.facts2{gap:6px}.facts2 div{padding:10px}.facts2 b{font-size:14px}}
 </style>
 </head>
 <body>
@@ -315,6 +346,7 @@ body.lock{overflow:hidden}
 <footer><div class="in"><span>Goma Restaurant · <span class="am">ጎማ ሬስቶራንት</span> · Tafo, around the CCD compound</span><span>Menu prices are placeholders for now. <a href="../">Runs on Mesob</a></span></div>
 <div class="in"><p class="credit" id="credits"></p></div></footer>
 <div id="bar"></div>
+<div id="detail" role="dialog" aria-modal="true" aria-label="Dish details"></div>
 <div id="drawer" aria-hidden="true"></div>
 <script src="../menu.js"></script>
 <script>
@@ -333,9 +365,9 @@ const hi=new Image();hi.onload=()=>{$('#top').style.backgroundImage=`url("${IMG.
 let tt;function toast(m){clearTimeout(tt);document.querySelectorAll('.toastg').forEach(x=>x.remove());const d=document.createElement('div');d.className='toastg';d.setAttribute('role','status');d.textContent=m;document.body.append(d);tt=setTimeout(()=>d.remove(),2800)}
 
 /* state */
-const G={cat:'Burgers',q:'',veg:false,cart:LS.get('goma.cart',{}),note:'',view:null,type:'takeaway',table:null,pickup:'asap',pay:'cash',name:'',phone:'',ref:'',track:null,stars:0};
+const G={cat:'Burgers',q:'',veg:false,cart:LS.get('goma.cart',{}),note:'',view:null,type:'takeaway',table:null,pickup:'asap',pay:'cash',name:'',phone:'',ref:'',track:null,stars:0,notes:LS.get('goma.notes',{}),dq:1};
 const tm=location.hash.match(/^#table-(\d{1,2})$/);if(tm&&+tm[1]>=1&&+tm[1]<=12){G.type='table';G.table=+tm[1]}
-const saveCart=()=>LS.set('goma.cart',G.cart);
+const saveCart=()=>{LS.set('goma.cart',G.cart);Object.keys(G.notes).forEach(k=>{if(!G.cart[k])delete G.notes[k]});LS.set('goma.notes',G.notes)};
 const count=()=>Object.values(G.cart).reduce((a,b)=>a+b,0);
 function totals(items,type){const sub=items.reduce((s,[id,q])=>s+M[id].p*q,0),svc=type==='table'?Math.round(sub*.1):0,vat=Math.round((sub+svc)*.15);return{sub,svc,vat,tot:sub+svc+vat}}
 const cartItems=()=>Object.entries(G.cart).filter(([id,q])=>q>0&&M[id]);
@@ -348,7 +380,7 @@ function menu(){
  const q=G.q.trim().toLowerCase();
  $('#tabs').innerHTML=q?'':CATS.map(c=>`<button class="tab" role="tab" aria-selected="${c===G.cat}" data-c="${c}">${c}</button>`).join('');
  const list=MENU.filter(m=>(q?(m.n+' '+m.d+' '+m.c).toLowerCase().includes(q):m.c===G.cat)&&(!G.veg||m.b.includes('veg')));
- $('#dishes').innerHTML=list.map(m=>`<article class="dish">${ph(m.id,m.n)}<div class="top"><h3>${esc(m.n)}</h3><span class="pr">${br(m.p)}</span></div><p>${esc(m.d)}</p><div class="badges">${m.b.map(x=>`<span class="b ${BADGE[x][0]}">${BADGE[x][1]}</span>`).join('')}</div><div class="foot" id="f-${m.id}">${qty(m.id)}</div></article>`).join('')||`<p class="empty">Nothing matches “${esc(G.q)}”. Try burger, pizza or juice.</p>`;
+ $('#dishes').innerHTML=list.map(m=>`<article class="dish"><a class="dlink" href="#dish-${m.id}" aria-label="${esc(m.n)}, details">${ph(m.id,m.n)}</a><div class="top"><h3><a class="dlink" href="#dish-${m.id}">${esc(m.n)}</a></h3><span class="pr">${br(m.p)}</span></div><p>${esc(m.d)}</p><div class="badges">${m.b.map(x=>`<span class="b ${BADGE[x][0]}">${BADGE[x][1]}</span>`).join('')}</div><div class="foot" id="f-${m.id}">${qty(m.id)}</div></article>`).join('')||`<p class="empty">Nothing matches “${esc(G.q)}”. Try burger, pizza or juice.</p>`;
  $('#tableBanner').innerHTML=G.type==='table'&&G.table?`<div class="tb"><span><b>You are ordering for Table ${G.table}.</b> Your food comes to your table.</span><button type="button" id="leaveTable">Order takeaway instead</button></div>`:'';
  fill($('#menu'))}
 function bar(){const n=count(),t=totals(cartItems(),G.type);$('#bar').innerHTML=n&&!G.view?`<button type="button" id="openCart"><span>${n} ${n===1?'item':'items'} · ${br(t.sub)}</span><span>View order →</span></button>`:'';
@@ -365,7 +397,7 @@ function shell(title,body,foot=''){return `<div class="scrim" data-close="1"></d
 function sumBox(t,type){return `<div class="sum"><div><span>Subtotal</span><span>${br(t.sub)}</span></div>${type==='table'?`<div><span>Service 10%</span><span>${br(t.svc)}</span></div>`:''}<div><span>VAT 15%</span><span>${br(t.vat)}</span></div><div class="t"><span>Total</span><span>${br(t.tot)}</span></div></div>`}
 function drawer(){const D=$('#drawer');
  if(G.view==='cart'){const it=cartItems(),t=totals(it,G.type);
-  D.innerHTML=shell('Your order',it.length?it.map(([id,q])=>`<div class="cl">${ph(id,M[id].n)}<div><b>${esc(M[id].n)}</b><small>${br(M[id].p)} each</small></div><div class="stp"><button class="ib" data-dec="${id}" aria-label="One less">−</button><b>${q}</b><button class="ib r" data-inc="${id}" aria-label="One more">+</button></div></div>`).join('')+`<label for="note">Notes for the kitchen</label><textarea id="note" rows="2" placeholder="No onions, extra sauce...">${esc(G.note)}</textarea><div style="margin-top:16px">${sumBox(t,G.type)}</div>`:'<p class="empty">Your order is empty. Add something from the menu.</p>',it.length?`<button class="btn pri" data-go="checkout">Continue · ${br(t.tot)}</button>`:'');}
+  D.innerHTML=shell('Your order',it.length?it.map(([id,q])=>`<div class="cl">${ph(id,M[id].n)}<div><b>${esc(M[id].n)}</b><small>${br(M[id].p)} each</small>${G.notes[id]?`<small class="n">“${esc(G.notes[id])}”</small>`:''}</div><div class="stp"><button class="ib" data-dec="${id}" aria-label="One less">−</button><b>${q}</b><button class="ib r" data-inc="${id}" aria-label="One more">+</button></div></div>`).join('')+`<label for="note">Notes for the kitchen</label><textarea id="note" rows="2" placeholder="No onions, extra sauce...">${esc(G.note)}</textarea><div style="margin-top:16px">${sumBox(t,G.type)}</div>`:'<p class="empty">Your order is empty. Add something from the menu.</p>',it.length?`<button class="btn pri" data-go="checkout">Continue · ${br(t.tot)}</button>`:'');}
  else if(G.view==='checkout'){const it=cartItems(),t=totals(it,G.type);
   D.innerHTML=shell('Checkout',`<label>How would you like it?</label><div class="seg"><button type="button" data-type="takeaway" aria-pressed="${G.type==='takeaway'}">Takeaway<small>Pick up at Goma</small></button><button type="button" data-type="table" aria-pressed="${G.type==='table'}">At my table<small>Eat in</small></button></div>
   ${G.type==='takeaway'?`<label for="pickup">Pickup time</label><select id="pickup">${[['asap','As soon as possible, about 20 min'],['30','In 30 minutes'],['45','In 45 minutes'],['60','In 1 hour']].map(([v,l])=>`<option value="${v}"${G.pickup===v?' selected':''}>${l}</option>`).join('')}</select>`:`<label for="tableSel">Table number</label><select id="tableSel"><option value="">Choose your table</option>${Array.from({length:12},(_,i)=>`<option${G.table===i+1?' selected':''}>${i+1}</option>`).join('')}</select><p class="err" id="e-table"></p>`}
@@ -397,8 +429,8 @@ function place(){const e=(id,m)=>{const x=$('#e-'+id);if(x)x.textContent=m};let 
  if(!ok){const f=document.querySelector('.err:not(:empty)');f&&f.scrollIntoView({block:'center'});return}
  const os=LS.get('goma.orders',[]),n=LS.get('goma.seq',1040)+1;LS.set('goma.seq',n);
  const it=cartItems(),t=totals(it,G.type);
- const o={id:'g'+Date.now().toString(36),code:'G-'+n,ts:Date.now(),type:G.type,table:G.type==='table'?G.table:null,pickup:G.pickup,name:G.name,phone:G.phone,pay:G.pay,ref:G.pay==='cash'?'':G.ref.toUpperCase(),items:it,note:G.note.trim(),...t};
- os.push(o);LS.set('goma.orders',os);G.cart={};saveCart();G.note='';G.ref='';G.stars=0;G.track=o.id;
+ const o={id:'g'+Date.now().toString(36),code:'G-'+n,ts:Date.now(),type:G.type,table:G.type==='table'?G.table:null,pickup:G.pickup,name:G.name,phone:G.phone,pay:G.pay,ref:G.pay==='cash'?'':G.ref.toUpperCase(),items:it,note:[G.note.trim(),...it.filter(([id])=>G.notes[id]).map(([id])=>M[id].n+': '+G.notes[id])].filter(Boolean).join(' · '),...t};
+ os.push(o);LS.set('goma.orders',os);G.cart={};G.notes={};saveCart();G.note='';G.ref='';G.stars=0;G.track=o.id;
  G.view='track';drawer();menu();bar();toast(`Order ${o.code} placed`)}
 
 document.addEventListener('click',e=>{const t=e.target;let el;
@@ -425,9 +457,54 @@ document.addEventListener('click',e=>{const t=e.target;let el;
  }});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){G.q=t.value;menu()}else if(t.id==='note')G.note=t.value;else if(t.id==='ref')G.ref=t.value;else if(t.id==='nm')G.name=t.value;else if(t.id==='ph')G.phone=t.value});
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='veg'){G.veg=t.checked;menu()}else if(t.id==='pickup')G.pickup=t.value;else if(t.id==='tableSel'){G.table=+t.value||null;menu()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&G.view)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(G.view)close();else if(DT.classList.contains('on'))back()}});
 window.addEventListener('storage',e=>{if(e.key==='goma.status'&&G.view==='track'){drawer();const o=LS.get('goma.orders',[]).find(x=>x.id===G.track);if(o){const s=status(o);toast({cooking:'The kitchen started your order',ready:o.type==='table'?'Your food is ready':'Your order is ready for pickup',served:'Enjoy your food',paid:'Payment received'}[s]||'Order updated')}}if(e.key==='goma.orders')bar()});
-menu();bar();fill();
+
+/* dish detail page */
+const DT=$('#detail');let lastHash='#menu',lastY=0;
+const BADGE2={veg:'No meat',fav:'Popular with guests'};
+function detail(id){const m=M[id];if(!m){closeDetail();return}
+ const inCart=G.cart[id]||0;G.dq=inCart||1;
+ const more=MENU.filter(x=>x.c===m.c&&x.id!==id).slice(0,4);
+ DT.innerHTML=`<div class="dt-top"><button class="back" type="button" data-dback="1">← Back to the menu</button><button class="btn myo" type="button" id="dtCart" style="color:var(--ink);border-color:var(--line)">Your order<span class="cnt">${count()||''}</span></button></div>
+ <div class="dt">
+  <div class="ph hero-ph" data-img="${id}" data-alt="${esc(m.n)}"></div>
+  <div>
+   <p class="crumb"><button type="button" data-dcat="${esc(m.c)}">${esc(m.c)}</button> · Goma</p>
+   <h1 tabindex="-1" id="dtTitle">${esc(m.n)}</h1>
+   <p class="price">${br(m.p)}</p>
+   <div class="badges" style="margin-top:12px">${m.b.map(x=>`<span class="b ${BADGE[x][0]}">${BADGE2[x]}</span>`).join('')}<span class="b" style="background:var(--soft);color:var(--mute)">Takeaway available</span></div>
+   <p class="lead" style="margin-top:18px;max-width:none">${esc(m.d)}</p>
+   <div class="facts2"><div><span>Category</span><b>${esc(m.c)}</b></div><div><span>Eat in or takeaway</span><b>Both</b></div><div><span>VAT 15%</span><b>At checkout</b></div></div>
+   <div class="buy">
+    <div class="row2"><span><b>Quantity</b></span><div class="qbig"><button class="ib" type="button" data-dq="-1" aria-label="One less">−</button><b id="dqv">${G.dq}</b><button class="ib r" type="button" data-dq="1" aria-label="One more">+</button></div></div>
+    <label for="dnote">Special request for this dish</label><textarea id="dnote" rows="2" placeholder="${m.c==='Drinks'?'No sugar, extra cold...':'No onions, well done, extra sauce...'}">${esc(G.notes[id]||'')}</textarea>
+    <button class="btn pri" type="button" data-dadd="${id}" id="dAdd">${inCart?'Update order':'Add to order'} · ${br(m.p*G.dq)}</button>
+    ${inCart?`<p class="incart">${inCart} already in your order</p>`:''}
+    ${G.type==='table'&&G.table?`<p class="note">Ordering for Table ${G.table}.</p>`:''}
+   </div>
+   <button class="share" type="button" data-share="${id}">Copy link to this dish</button>
+   <p class="note">Photo by ${esc(m.by)} on Unsplash, a placeholder until Goma's own photo is ready.</p>
+  </div>
+  ${more.length?`<div class="more"><h2>More ${esc(m.c.toLowerCase())}</h2><div class="grid">${more.map(x=>`<article class="dish"><a class="dlink" href="#dish-${x.id}">${ph(x.id,x.n)}</a><div class="top"><h3><a class="dlink" href="#dish-${x.id}">${esc(x.n)}</a></h3><span class="pr">${br(x.p)}</span></div><p>${esc(x.d)}</p><div class="foot" id="f2-${x.id}">${qty(x.id)}</div></article>`).join('')}</div></div>`:''}
+ </div>`;
+ DT.classList.add('on');document.body.classList.add('lock');DT.scrollTop=0;fill(DT);document.title=m.n+' · Goma';
+ setTimeout(()=>{const h=$('#dtTitle');h&&h.focus({preventScroll:true})},30)}
+function closeDetail(){if(!DT.classList.contains('on'))return;DT.classList.remove('on');DT.innerHTML='';if(!G.view)document.body.classList.remove('lock');document.title='Goma Restaurant Tafo'}
+function route(){const m=location.hash.match(/^#dish-([a-z0-9]+)$/);if(m&&M[m[1]]){if(!DT.classList.contains('on'))lastY=scrollY;detail(m[1])}else{const was=DT.classList.contains('on');closeDetail();if(was)scrollTo(0,lastY)}}
+function back(){if(history.length>1&&lastHash!==null&&document.referrer!==undefined&&window.__fromMenu){history.back()}else{try{history.replaceState(null,'',G.type==='table'&&G.table?'#table-'+G.table:'#menu')}catch(e){}route()}}
+document.addEventListener('click',e=>{const a=e.target.closest('a.dlink');if(a){window.__fromMenu=true}},true);
+window.addEventListener('hashchange',route);
+DT.addEventListener('click',e=>{const t=e.target;let el;
+ if(t.closest('[data-dback]')){back();return}
+ if(t.closest('#dtCart')){closeDetail();open('cart');return}
+ if(el=t.closest('[data-dcat]')){G.cat=el.dataset.dcat;G.q='';$('#q').value='';menu();try{history.replaceState(null,'','#menu')}catch(x){}closeDetail();$('#menu').scrollIntoView();return}
+ if(el=t.closest('[data-dq]')){G.dq=Math.max(1,Math.min(20,G.dq+ +el.dataset.dq));$('#dqv').textContent=G.dq;const id=$('#dAdd').dataset.dadd;$('#dAdd').textContent=`${G.cart[id]?'Update order':'Add to order'} · ${br(M[id].p*G.dq)}`;return}
+ if(el=t.closest('[data-dadd]')){const id=el.dataset.dadd,n=($('#dnote').value||'').trim().slice(0,120);G.cart[id]=G.dq;if(n)G.notes[id]=n;else delete G.notes[id];saveCart();refreshQty(id);toast(`${M[id].n} × ${G.dq} in your order`);detail(id);return}
+ if(el=t.closest('[data-share]')){const url=location.href.split('#')[0]+'#dish-'+el.dataset.share;try{navigator.clipboard.writeText(url).then(()=>toast('Link copied'),()=>toast(url))}catch(x){toast(url)}return}
+});
+DT.addEventListener('click',e=>{const el=e.target.closest('[data-inc],[data-dec]');if(el){const id=el.dataset.inc||el.dataset.dec;setTimeout(()=>{const f=$('#f2-'+id);if(f)f.innerHTML=qty(id);const c=DT.querySelector('#dtCart .cnt');if(c)c.textContent=count()||''},0)}});
+menu();bar();fill();route();
 const cr=[...new Set([IMG.hero[1],'Chad Montano','Rick Barrett',...MENU.map(m=>m.by)])];
 $('#credits').textContent='Photos from Unsplash by '+cr.join(', ')+'. They are placeholder photos until Goma’s own are ready.';
 }
